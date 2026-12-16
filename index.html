@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Xcortex ID — Developer Portal</title>
+<style>
+  :root{
+    --bg-1:#f7f8fc;
+    --bg-2:#eef1f8;
+    --bg-3:#e6ebf5;
+    --ink:#0f172a;
+    --ink-soft:#475569;
+    --ink-muted:#94a3b8;
+    --line:rgba(15,23,42,0.08);
+    --glass: rgba(255,255,255,0.65);
+    --glass-strong: rgba(255,255,255,0.85);
+    --glass-border: rgba(255,255,255,0.75);
+    --glass-hi: rgba(255,255,255,0.9);
+    --glass-shadow: 0 24px 60px -20px rgba(15,23,42,0.25);
+    --accent:#6366f1;
+    --accent-2:#06b6d4;
+    --accent-3:#ec4899;
+    --ok:#10b981;
+    --warn:#f59e0b;
+    --danger:#ef4444;
+    --radius: 20px;
+    --radius-sm: 12px;
+    --speed: .35s;
+    --ease: cubic-bezier(.2,.9,.25,1);
+  }
+  html[data-theme="dark"]{
+    --bg-1:#050608;
+    --bg-2:#0b0d14;
+    --bg-3:#111522;
+    --ink:#e8ecf6;
+    --ink-soft:#b6bfd4;
+    --ink-muted:#6f7b96;
+    --line:rgba(255,255,255,0.08);
+    --glass: rgba(20,22,32,0.55);
+    --glass-strong: rgba(20,22,32,0.82);
+    --glass-border: rgba(255,255,255,0.08);
+    --glass-hi: rgba(255,255,255,0.16);
+    --glass-shadow: 0 24px 60px -20px rgba(0,0,0,0.7);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{min-height:100%}
+  body{
+    background:
+      radial-gradient(900px 600px at 10% -10%, rgba(99,102,241,0.14), transparent 60%),
+      radial-gradient(800px 500px at 110% 10%, rgba(6,182,212,0.12), transparent 60%),
+      radial-gradient(700px 500px at 50% 120%, rgba(236,72,153,0.10), transparent 60%),
+      linear-gradient(180deg, var(--bg-1), var(--bg-2) 60%, var(--bg-3));
+    background-attachment: fixed;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",sans-serif;
+    padding:32px 16px 80px;
+    display:flex;justify-content:center;align-items:flex-start;
+    transition: background var(--speed) var(--ease), color var(--speed) var(--ease);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Фоновые плавающие «пятна» */
+  .blobs{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+  .blob{
+    position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;
+    animation: blob 22s ease-in-out infinite;
+  }
+  .blob.b1{width:420px;height:420px;background:#a5b4fc;top:-100px;left:-80px}
+  .blob.b2{width:360px;height:360px;background:#67e8f9;top:20%;right:-100px;animation-delay:-7s}
+  .blob.b3{width:320px;height:320px;background:#f9a8d4;bottom:-100px;left:30%;animation-delay:-14s}
+  html[data-theme="dark"] .blob{opacity:.35;filter:blur(90px)}
+  @keyframes blob{
+    0%,100%{transform:translate(0,0) scale(1)}
+    33%{transform:translate(40px,-30px) scale(1.08)}
+    66%{transform:translate(-30px,40px) scale(.94)}
+  }
+  .container{width:100%;max-width:860px;position:relative;z-index:1}
+  .glass{
+    background:var(--glass);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border:1px solid var(--glass-border);
+    border-radius:var(--radius);
+    box-shadow:
+      inset 0 1px 0 var(--glass-hi),
+      var(--glass-shadow);
+    transition: transform var(--speed) var(--ease), box-shadow var(--speed) var(--ease), background var(--speed) var(--ease);
+  }
+  .glass:hover{box-shadow: inset 0 1px 0 var(--glass-hi), 0 30px 80px -25px rgba(15,23,42,0.3)}
+  .card{padding:28px;margin-bottom:18px;animation: rise .7s var(--ease) both}
+  @keyframes rise{
+    from{opacity:0;transform:translateY(14px)}
+    to{opacity:1;transform:none}
+  }
+  .title{
+    font-size:28px;font-weight:800;letter-spacing:-0.02em;
+    background:linear-gradient(120deg, var(--accent), var(--accent-2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .title.small{font-size:20px}
+  .subtitle{color:var(--ink-soft);font-size:14px;margin-top:6px}
+  label{display:block;font-size:13px;color:var(--ink-soft);margin:16px 0 6px;font-weight:500}
+  input,textarea,select{
+    width:100%;padding:12px 14px;border-radius:var(--radius-sm);
+    background:var(--glass-strong);
+    border:1px solid var(--line);
+    color:var(--ink);font-size:14px;font-family:inherit;
+    outline:none;transition: border-color .25s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease);
+  }
+  input:focus,textarea:focus,select:focus{
+    border-color:var(--accent);
+    box-shadow: 0 0 0 4px rgba(99,102,241,0.18);
+  }
+  textarea{resize:vertical;min-height:82px}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .row.between{justify-content:space-between}
+  .row.center{justify-content:center}
+  button{
+    cursor:pointer;border:none;border-radius:var(--radius-sm);
+    padding:12px 20px;font-size:14px;font-weight:600;font-family:inherit;
+    color:#fff;
+    background:linear-gradient(120deg, var(--accent), var(--accent-2));
+    transition: transform .2s var(--ease), box-shadow .25s var(--ease), opacity .2s;
+    position:relative;overflow:hidden;
+  }
+  button:hover{transform:translateY(-1px);box-shadow: 0 10px 30px -10px rgba(99,102,241,0.5)}
+  button:active{transform:translateY(0) scale(.98)}
+  button:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+  button.secondary{
+    color:var(--ink);background:var(--glass-strong);
+    border:1px solid var(--line);
+  }
+  button.secondary:hover{background:#fff}
+  button.danger{color:#fff;background:linear-gradient(120deg,#ef4444,#f97316)}
+  button.ghost{background:transparent;color:var(--ink-soft);border:1px dashed var(--line)}
+  button.ghost:hover{border-color:var(--accent);color:var(--accent);background:transparent}
+  button.small{padding:8px 14px;font-size:13px}
+  button.block{width:100%;margin-top:22px}
+  button .ripple{
+    position:absolute;border-radius:50%;transform:scale(0);
+    background:rgba(255,255,255,0.6);animation: ripple .6s linear;pointer-events:none;
+  }
+  @keyframes ripple{to{transform:scale(4);opacity:0}}
+  .app-item{
+    padding:18px;border-radius:var(--radius-sm);
+    background:var(--glass-strong);border:1px solid var(--line);
+    margin-top:14px;
+    animation: rise .5s var(--ease) both;
+    transition: transform .25s var(--ease), border-color .25s var(--ease);
+  }
+  .app-item:hover{transform:translateY(-2px);border-color:rgba(99,102,241,0.4)}
+  .app-head{display:flex;gap:12px;align-items:center}
+  .app-icon{
+    width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+    font-size:22px;background:linear-gradient(135deg, rgba(99,102,241,0.18), rgba(6,182,212,0.18));
+    border:1px solid var(--line);
+  }
+  .app-name{font-weight:700;font-size:16px}
+  .app-meta{color:var(--ink-muted);font-size:12px;margin-top:4px;word-break:break-all}
+  .app-desc{color:var(--ink-soft);font-size:13px;margin-top:4px}
+  .code-box{
+    margin-top:12px;padding:12px 14px;border-radius:10px;
+    background: rgba(99,102,241,0.08);
+    border:1px solid rgba(99,102,241,0.22);
+    font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;
+    color:var(--accent);word-break:break-all;position:relative;
+  }
+  .code-box .copy{
+    position:absolute;top:8px;right:8px;
+    padding:4px 8px;font-size:11px;border-radius:8px;
+    background:var(--glass-strong);border:1px solid var(--line);
+    color:var(--ink-soft);cursor:pointer;
+  }
+  .code-box .copy:hover{color:var(--accent);border-color:var(--accent)}
+  .msg{padding:12px 16px;border-radius:12px;font-size:13px;margin-top:14px;animation: rise .4s var(--ease)}
+  .msg.error{background:rgba(239,68,68,0.10);border:1px solid rgba(239,68,68,0.35);color:#b91c1c}
+  .msg.success{background:rgba(16,185,129,0.10);border:1px solid rgba(16,185,129,0.35);color:#047857}
+  .msg.info{background:rgba(99,102,241,0.10);border:1px solid rgba(99,102,241,0.35);color:#4338ca}
+  .hidden{display:none !important}
+  .avatar{
+    width:52px;height:52px;border-radius:50%;object-fit:cover;
+    border:2px solid var(--glass-hi);background:#fff;
+    box-shadow: 0 8px 24px -10px rgba(15,23,42,0.25);
+  }
+  .user-chip{display:flex;gap:14px;align-items:center}
+  .center{text-align:center}
+  .big-icon{
+    width:80px;height:80px;border-radius:24px;
+    display:grid;place-items:center;font-size:38px;margin:0 auto 16px;
+    background:linear-gradient(135deg, rgba(99,102,241,0.25), rgba(6,182,212,0.25));
+    border:1px solid var(--glass-hi);
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-6px)}
+  }
+  .toast-wrap{
+    position:fixed;bottom:24px;right:24px;z-index:100;
+    display:flex;flex-direction:column;gap:8px;pointer-events:none;
+  }
+  .toast{
+    padding:12px 18px;border-radius:12px;font-size:13px;font-weight:500;
+    background:var(--glass-strong);border:1px solid var(--glass-border);
+    box-shadow: 0 20px 40px -15px rgba(15,23,42,0.35);
+    backdrop-filter: blur(20px);
+    animation: toast-in .35s var(--ease);
+    pointer-events:auto;
+  }
+  .toast.success{border-left:3px solid var(--ok)}
+  .toast.error{border-left:3px solid var(--danger)}
+  .toast.info{border-left:3px solid var(--accent)}
+  @keyframes toast-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* Настройки (аккордеон) */
+  .adv{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
+  .adv summary{
+    cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;
+    font-size:13px;font-weight:600;color:var(--ink-soft);padding:6px 0;
+  }
+  .adv summary::-webkit-details-marker{display:none}
+  .adv summary::after{content:"⌄";transition: transform .25s var(--ease)}
+  .adv[open] summary::after{transform:rotate(180deg)}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.grid-2{grid-template-columns:1fr}}
+  .color-picker-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .color-dot{
+    width:30px;height:30px;border-radius:50%;cursor:pointer;
+    border:2px solid transparent;transition: transform .2s var(--ease);
+  }
+  .color-dot:hover{transform:scale(1.12)}
+  .color-dot.active{border-color:var(--ink)}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:6px 12px;border-radius:999px;font-size:12px;font-weight:500;
+    background:var(--glass-strong);border:1px solid var(--line);
+    cursor:pointer;user-select:none;transition: all .2s var(--ease);
+  }
+  .chip:hover{border-color:var(--accent)}
+  .chip.active{background:linear-gradient(120deg, var(--accent), var(--accent-2));color:#fff;border-color:transparent}
+  .theme-toggle{
+    position:fixed;top:16px;right:16px;z-index:60;
+    width:42px;height:42px;border-radius:50%;
+    display:grid;place-items:center;font-size:18px;cursor:pointer;
+    background:var(--glass-strong);border:1px solid var(--glass-border);
+    box-shadow: 0 12px 30px -12px rgba(15,23,42,0.3);
+    backdrop-filter: blur(20px);
+    transition: transform .2s var(--ease);
+  }
+  .theme-toggle:hover{transform:rotate(15deg) scale(1.05)}
+  .consent-perms{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+  .perm{
+    display:flex;gap:10px;align-items:center;
+    padding:10px 14px;border-radius:12px;
+    background:var(--glass-strong);border:1px solid var(--line);
+    font-size:13px;animation: rise .5s var(--ease) both;
+  }
+  .perm .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+  .snippet{
+    margin-top:12px;padding:14px;border-radius:12px;
+    background:rgba(15,23,42,0.05);border:1px solid var(--line);
+    font-family:"SF Mono",Menlo,Consolas,monospace;font-size:11px;
+    white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto;
+    color:var(--ink-soft);
+  }
+  html[data-theme="dark"] .snippet{background:rgba(0,0,0,0.35);color:#a5b4fc}
+  .spinner{
+    width:16px;height:16px;border-radius:50%;
+    border:2px solid rgba(255,255,255,0.4);border-top-color:#fff;
+    animation: spin .8s linear infinite;display:inline-block;vertical-align:middle;margin-right:6px;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .divider{height:1px;background:var(--line);margin:20px 0}
+</style>
+</head>
+<body>
+
+<!-- Декоративные пятна -->
+<div class="blobs">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+</div>
+
+<!-- Переключатель темы -->
+<div class="theme-toggle" id="themeToggle" title="Сменить тему">🌙</div>
+
+<!-- Тосты -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<div class="container">
+
+  <!-- ========== ЭКРАН СОГЛАСИЯ ========== -->
+  <div id="consentView" class="glass card hidden">
+    <div class="center">
+      <div class="big-icon" id="consentAppIcon">🔐</div>
+      <h1 class="title" style="font-size:22px">Запрос авторизации</h1>
+      <p class="subtitle" id="consentText">Проверяем приложение…</p>
+    </div>
+
+    <div id="consentDetails" class="hidden">
+      <div class="app-item">
+        <div class="app-head">
+          <div class="app-icon" id="consentAppIconInline">🔐</div>
+          <div>
+            <div class="app-name" id="consentAppName">—</div>
+            <div class="app-desc" id="consentAppDesc"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="consent-perms" id="consentPerms"></div>
+
+      <div id="consentLoginBlock">
+        <p class="subtitle" style="margin-top:18px">Войдите в Xcortex ID, чтобы продолжить.</p>
+        <label>Логин</label>
+        <input id="consentLogin" type="text" placeholder="ваш логин" autocomplete="username" />
+        <label>Пароль</label>
+        <input id="consentPassword" type="password" placeholder="••••••••" autocomplete="current-password" />
+        <button class="block" id="consentLoginBtn">Войти</button>
+      </div>
+
+      <div id="consentApproveBlock" class="hidden">
+        <div class="row center" style="margin-top:20px">
+          <button id="consentApproveBtn">Разрешить доступ</button>
+          <button class="secondary" id="consentCancelBtn">Отмена</button>
+        </div>
+      </div>
+
+      <div id="consentMsg" class="msg hidden"></div>
+    </div>
+  </div>
+
+  <!-- ========== КАБИНЕТ РАЗРАБОТЧИКА ========== -->
+  <div id="portalView" class="hidden">
+
+    <!-- Логин -->
+    <div id="loginCard" class="glass card">
+      <h1 class="title">Xcortex ID</h1>
+      <p class="subtitle">Developer Portal — управляйте OAuth-приложениями</p>
+
+      <label>Логин</label>
+      <input id="loginLogin" type="text" placeholder="ваш логин" autocomplete="username" />
+      <label>Пароль</label>
+      <input id="loginPassword" type="password" placeholder="••••••••" autocomplete="current-password" />
+      <button class="block" id="loginBtn">Войти</button>
+      <div id="loginMsg" class="msg hidden"></div>
+    </div>
+
+    <!-- Дашборд -->
+    <div id="dashboard" class="hidden">
+      <div class="glass card">
+        <div class="row between">
+          <div class="user-chip">
+            <img id="userAvatar" class="avatar" alt="" />
+            <div>
+              <div style="font-weight:700" id="userName">—</div>
+              <div class="app-meta" id="userLogin"></div>
+            </div>
+          </div>
+          <button class="secondary small" id="logoutBtn">Выйти</button>
+        </div>
+      </div>
+
+      <!-- Создание приложения -->
+      <div class="glass card">
+        <h2 class="title small">Новое приложение</h2>
+        <p class="subtitle">OAuth 2.0 клиент для вашего сайта</p>
+
+        <label>Название проекта / бизнеса</label>
+        <input id="newAppName" type="text" maxlength="120" placeholder="My Cool App" />
+
+        <label>Описание</label>
+        <textarea id="newAppDesc" placeholder="Кратко опишите ваше приложение"></textarea>
+
+        <label>Разрешённые Redirect URI (по одному на строку)</label>
+        <textarea id="newAppRedirects" placeholder="https://myapp.github.io/callback.html"></textarea>
+
+        <details class="adv">
+          <summary>Расширенные настройки</summary>
+
+          <div class="grid-2">
+            <div>
+              <label>Иконка (emoji)</label>
+              <input id="newAppIcon" type="text" maxlength="2" value="🔐" />
+            </div>
+            <div>
+              <label>Цвет акцента</label>
+              <div class="color-picker-row" id="newAppColors"></div>
+              <input id="newAppColor" type="hidden" value="#6366f1" />
+            </div>
+          </div>
+
+          <label>URL сайта</label>
+          <input id="newAppWebsite" type="url" placeholder="https://myapp.com" />
+
+          <label>Scopes (что запрашивает приложение)</label>
+          <div class="row" style="margin-top:4px">
+            <span class="chip active" data-scope="profile">Профиль</span>
+            <span class="chip" data-scope="login">Логин</span>
+            <span class="chip" data-scope="avatar">Аватар</span>
+          </div>
+
+          <div class="grid-2" style="margin-top:6px">
+            <div>
+              <label>TTL кода (сек)</label>
+              <input id="newAppTTL" type="number" min="30" max="600" value="120" />
+            </div>
+            <div>
+              <label>Только PKCE</label>
+              <select id="newAppPkce">
+                <option value="false">Нет (разрешён и secret)</option>
+                <option value="true">Да (только PKCE)</option>
+              </select>
+            </div>
+          </div>
+        </details>
+
+        <button class="block" id="createAppBtn">Создать приложение</button>
+        <div id="createMsg" class="msg hidden"></div>
+
+        <div id="secretReveal" class="hidden">
+          <div class="msg success">Сохраните секрет — он больше не будет показан!</div>
+          <div class="code-box">
+            <strong>client_id:</strong><br/>
+            <span id="revealClientId"></span>
+            <span class="copy" data-copy="revealClientId">Копировать</span>
+          </div>
+          <div class="code-box">
+            <strong>client_secret:</strong><br/>
+            <span id="revealClientSecret"></span>
+            <span class="copy" data-copy="revealClientSecret">Копировать</span>
+          </div>
+          <button class="secondary small" style="margin-top:12px" id="copySecretBtn">Скопировать всё</button>
+        </div>
+      </div>
+
+      <!-- Список приложений -->
+      <div class="glass card">
+        <div class="row between">
+          <h2 class="title small">Мои приложения</h2>
+          <button class="ghost small" id="refreshAppsBtn">↻ Обновить</button>
+        </div>
+        <div id="appsList"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+// ============================================================================
+// НАСТРОЙКИ — ВСТАВЬТЕ ВАШИ КЛЮЧИ
+// ============================================================================
+const SUPABASE_URL      = 'https://ifsokgkfatghsxeoqofl.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_WlIcNs2dJz_Se_wJEXM-FA_5IFGi8OL';
+
+const OAUTH_PAGE_URL = location.origin + location.pathname;
+const SESSION_KEY    = 'xid_session_token';
+const THEME_KEY      = 'xid_theme';
+
+// ============================================================================
+// RPC helper
+// ============================================================================
+async function rpc(fnName, args = {}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'apikey': SUPABASE_ANON_KEY,
+      'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+    },
+    body: JSON.stringify(args)
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+  if (!res.ok) {
+    const msg = (data && (data.message || data.error)) || `HTTP ${res.status}`;
+    throw new Error(msg);
+  }
+  return data;
+}
+
+// ============================================================================
+// Утилиты
+// ============================================================================
+const $ = (id) => document.getElementById(id);
+
+function randomHex(bytes = 32) {
+  const arr = new Uint8Array(bytes);
+  crypto.getRandomValues(arr);
+  return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function sha256Hex(str) {
+  const data = new TextEncoder().encode(str);
+  const hashBuf = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hashBuf))
+    .map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function showMsg(el, text, type = 'error') {
+  el.textContent = text;
+  el.className = 'msg ' + type;
+  el.classList.remove('hidden');
+}
+function hideMsg(el) { el.classList.add('hidden'); }
+
+function parseRedirects(raw) {
+  return raw.split('\n').map(s => s.trim()).filter(Boolean);
+}
+
+function getSessionToken()  { return localStorage.getItem(SESSION_KEY); }
+function setSessionToken(t) { localStorage.setItem(SESSION_KEY, t); }
+function clearSessionToken(){ localStorage.removeItem(SESSION_KEY); }
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function humanError(e) {
+  const msg = (e && e.message) || String(e);
+  if (msg.includes('invalid_credentials')) return 'Неверный логин или пароль.';
+  if (msg.includes('account_banned'))     return 'Аккаунт заблокирован.';
+  if (msg.includes('account_locked'))     return 'Аккаунт временно заблокирован.';
+  if (msg.includes('not_authenticated'))  return 'Сессия истекла, войдите заново.';
+  if (msg.includes('invalid_redirect_uri')) return 'Недопустимый redirect_uri.';
+  if (msg.includes('invalid_client'))     return 'Неизвестный client_id.';
+  if (msg.includes('code_expired'))       return 'Код авторизации истёк.';
+  if (msg.includes('invalid_code'))       return 'Неверный код авторизации.';
+  if (msg.includes('function') && msg.includes('does not exist'))
+    return 'Функция не найдена в БД. Выполните SQL-миграцию.';
+  return msg;
+}
+
+// ============================================================================
+// Тосты
+// ============================================================================
+function toast(text, type = 'info', ms = 3000) {
+  const wrap = $('toastWrap');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = text;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(8px)';
+    el.style.transition = 'all .3s';
+    setTimeout(() => el.remove(), 300);
+  }, ms);
+}
+
+// ============================================================================
+// Ripple на кнопках
+// ============================================================================
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('button');
+  if (!btn || btn.disabled) return;
+  const rect = btn.getBoundingClientRect();
+  const ripple = document.createElement('span');
+  ripple.className = 'ripple';
+  const size = Math.max(rect.width, rect.height);
+  ripple.style.width = ripple.style.height = size + 'px';
+  ripple.style.left = (e.clientX - rect.left - size/2) + 'px';
+  ripple.style.top  = (e.clientY - rect.top  - size/2) + 'px';
+  btn.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 600);
+});
+
+// ============================================================================
+// Тема
+// ============================================================================
+function applyTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  $('themeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+  localStorage.setItem(THEME_KEY, theme);
+}
+function initTheme() {
+  const saved = localStorage.getItem(THEME_KEY);
+  if (saved) return applyTheme(saved);
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(prefersDark ? 'dark' : 'light');
+}
+$('themeToggle').onclick = () => {
+  const cur = document.documentElement.getAttribute('data-theme');
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+};
+initTheme();
+
+// ============================================================================
+// Роутинг
+// ============================================================================
+const params = new URLSearchParams(location.search);
+const isConsentMode = params.has('client_id');
+
+if (isConsentMode) {
+  $('consentView').classList.remove('hidden');
+  initConsent();
+} else {
+  $('portalView').classList.remove('hidden');
+  initPortal();
+}
+
+// ============================================================================
+// РЕЖИМ 2 — ЭКРАН СОГЛАСИЯ
+// ============================================================================
+async function initConsent() {
+  const clientId      = params.get('client_id');
+  const redirectUri   = params.get('redirect_uri');
+  const state         = params.get('state') || '';
+  const codeChallenge = params.get('code_challenge') || '';
+
+  if (!clientId || !redirectUri) {
+    return showMsg($('consentMsg'), 'Некорректная ссылка авторизации (нет параметров).');
+  }
+
+  let apps;
+  try {
+    apps = await rpc('get_oauth_app_public', { p_client_id: clientId });
+  } catch (e) {
+    $('consentText').textContent = 'Ошибка проверки приложения';
+    return showMsg($('consentMsg'), humanError(e));
+  }
+
+  if (!apps || apps.length === 0) {
+    $('consentText').textContent = 'Приложение не найдено';
+    return showMsg($('consentMsg'), 'Неизвестный client_id. Приложение не зарегистрировано.');
+  }
+
+  const app = apps[0];
+  if (!Array.isArray(app.redirect_uris) || !app.redirect_uris.includes(redirectUri)) {
+    $('consentText').textContent = 'Недопустимый redirect_uri';
+    return showMsg($('consentMsg'), 'redirect_uri не совпадает с разрешённым списком.');
+  }
+
+  // Применяем иконку и цвет приложения, если они есть
+  const icon = app.app_icon || '🔐';
+  $('consentAppIcon').textContent = icon;
+  $('consentAppIconInline').textContent = icon;
+  $('consentAppName').textContent = app.app_name;
+  $('consentAppDesc').textContent = app.app_description || '';
+  $('consentText').textContent =
+    `Приложение «${app.app_name}» запрашивает доступ к вашему профилю Xcortex ID`;
+
+  $('consentDetails').classList.remove('hidden');
+
+  // Разрешения
+  const scopes = Array.isArray(app.scopes) ? app.scopes : ['profile'];
+  const scopeLabels = {
+    profile: 'Просмотр профиля (логин, никнейм)',
+    login:   'Просмотр логина',
+    avatar:  'Просмотр аватара',
+  };
+  const permsEl = $('consentPerms');
+  permsEl.innerHTML = '';
+  scopes.forEach((sc, i) => {
+    const el = document.createElement('div');
+    el.className = 'perm';
+    el.style.animationDelay = (i * 60) + 'ms';
+    el.innerHTML = `<span class="dot"></span>${escapeHtml(scopeLabels[sc] || sc)}`;
+    permsEl.appendChild(el);
+  });
+
+  // Проверяем существующую сессию
+  const existingToken = getSessionToken();
+  if (existingToken) {
+    try {
+      const prof = await rpc('oauth2_profile_by_token', { p_token: existingToken });
+      if (prof && prof.length > 0) {
+        await showApproveBlock(prof[0]);
+      } else {
+        clearSessionToken();
+        $('consentLoginBlock').classList.remove('hidden');
+      }
+    } catch {
+      clearSessionToken();
+      $('consentLoginBlock').classList.remove('hidden');
+    }
+  } else {
+    $('consentLoginBlock').classList.remove('hidden');
+  }
+
+  $('consentLoginBtn').addEventListener('click', async () => {
+    hideMsg($('consentMsg'));
+    const login    = $('consentLogin').value.trim();
+    const password = $('consentPassword').value;
+    if (!login || !password) return showMsg($('consentMsg'), 'Введите логин и пароль.');
+
+    const btn = $('consentLoginBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Вход…';
+
+    try {
+      const res = await rpc('xid_login', {
+        p_login: login, p_password: password, p_device: 'oauth-consent'
+      });
+      if (!res || res.error) {
+        btn.disabled = false; btn.textContent = 'Войти';
+        return showMsg($('consentMsg'), res?.error || 'Неверный логин или пароль.');
+      }
+      setSessionToken(res.token);
+      const prof = await rpc('oauth2_profile_by_token', { p_token: res.token });
+      if (!prof || prof.length === 0) {
+        btn.disabled = false; btn.textContent = 'Войти';
+        return showMsg($('consentMsg'), 'Профиль не найден.');
+      }
+      btn.disabled = false; btn.textContent = 'Войти';
+      await showApproveBlock(prof[0]);
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Войти';
+      showMsg($('consentMsg'), humanError(e));
+    }
+  });
+
+  async function showApproveBlock(profile) {
+    $('consentLoginBlock').classList.add('hidden');
+    $('consentApproveBlock').classList.remove('hidden');
+
+    const displayName = profile.nickname || profile.login || 'пользователь';
+    $('consentText').textContent =
+      `Вы вошли как ${displayName}. Разрешить доступ?`;
+
+    $('consentApproveBtn').onclick = async () => {
+      hideMsg($('consentMsg'));
+      const token = getSessionToken();
+      if (!token) return showMsg($('consentMsg'), 'Сессия истекла, войдите заново.');
+
+      const btn = $('consentApproveBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Разрешаем…';
+
+      try {
+        const code = await rpc('issue_oauth_code', {
+          p_session_token: token,
+          p_client_id: clientId,
+          p_redirect_uri: redirectUri,
+          p_code_challenge: codeChallenge || null
+        });
+        const url = new URL(redirectUri);
+        url.searchParams.set('code', code);
+        if (state) url.searchParams.set('state', state);
+        toast('Доступ разрешён, перенаправляем…', 'success', 1500);
+        setTimeout(() => location.href = url.toString(), 400);
+      } catch (e) {
+        btn.disabled = false; btn.textContent = 'Разрешить доступ';
+        showMsg($('consentMsg'), 'Ошибка выдачи кода: ' + humanError(e));
+      }
+    };
+
+    $('consentCancelBtn').onclick = () => {
+      const url = new URL(redirectUri);
+      url.searchParams.set('error', 'access_denied');
+      if (state) url.searchParams.set('state', state);
+      location.href = url.toString();
+    };
+  }
+}
+
+// ============================================================================
+// РЕЖИМ 1 — КАБИНЕТ РАЗРАБОТЧИКА
+// ============================================================================
+const ACCENT_COLORS = [
+  '#6366f1', '#06b6d4', '#ec4899', '#10b981', '#f59e0b',
+  '#8b5cf6', '#ef4444', '#0ea5e9', '#84cc16', '#f97316'
+];
+
+function buildColorPicker() {
+  const wrap = $('newAppColors');
+  wrap.innerHTML = '';
+  ACCENT_COLORS.forEach((c, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'color-dot' + (i === 0 ? ' active' : '');
+    dot.style.background = c;
+    dot.dataset.color = c;
+    dot.onclick = () => {
+      wrap.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+      dot.classList.add('active');
+      $('newAppColor').value = c;
+    };
+    wrap.appendChild(dot);
+  });
+}
+buildColorPicker();
+
+document.querySelectorAll('.chip[data-scope]').forEach(chip => {
+  chip.onclick = () => chip.classList.toggle('active');
+});
+
+async function initPortal() {
+  $('loginBtn').addEventListener('click', async () => {
+    hideMsg($('loginMsg'));
+    const login    = $('loginLogin').value.trim();
+    const password = $('loginPassword').value;
+    if (!login || !password) return showMsg($('loginMsg'), 'Введите логин и пароль.');
+
+    const btn = $('loginBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Вход…';
+
+    try {
+      const res = await rpc('xid_login', {
+        p_login: login, p_password: password, p_device: 'oauth-portal'
+      });
+      if (!res || res.error) {
+        btn.disabled = false; btn.textContent = 'Войти';
+        return showMsg($('loginMsg'), res?.error || 'Неверный логин или пароль.');
+      }
+      setSessionToken(res.token);
+      const prof = await rpc('oauth2_profile_by_token', { p_token: res.token });
+      if (!prof || prof.length === 0) {
+        btn.disabled = false; btn.textContent = 'Войти';
+        return showMsg($('loginMsg'), 'Профиль не найден.');
+      }
+      btn.disabled = false; btn.textContent = 'Войти';
+      toast('Добро пожаловать!', 'success');
+      await loadDashboard(prof[0]);
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Войти';
+      showMsg($('loginMsg'), humanError(e));
+    }
+  });
+
+  $('logoutBtn').addEventListener('click', async () => {
+    const token = getSessionToken();
+    if (token) { try { await rpc('xid_logout', { p_token: token }); } catch {} }
+    clearSessionToken();
+    $('dashboard').classList.add('hidden');
+    $('loginCard').classList.remove('hidden');
+    toast('Вы вышли', 'info');
+  });
+
+  $('createAppBtn').addEventListener('click', handleCreateApp);
+  $('refreshAppsBtn').addEventListener('click', refreshApps);
+  $('copySecretBtn').addEventListener('click', () => {
+    const text = `client_id: ${$('revealClientId').textContent}\nclient_secret: ${$('revealClientSecret').textContent}`;
+    navigator.clipboard.writeText(text);
+    toast('Скопировано в буфер', 'success');
+  });
+
+  // Копирование отдельных полей
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.copy[data-copy]');
+    if (!btn) return;
+    const target = $(btn.dataset.copy);
+    if (target) {
+      navigator.clipboard.writeText(target.textContent);
+      btn.textContent = 'Скопировано ✓';
+      setTimeout(() => btn.textContent = 'Копировать', 1500);
+    }
+  });
+
+  // Автологин
+  const token = getSessionToken();
+  if (token) {
+    try {
+      const prof = await rpc('oauth2_profile_by_token', { p_token: token });
+      if (prof && prof.length > 0) await loadDashboard(prof[0]);
+      else clearSessionToken();
+    } catch { clearSessionToken(); }
+  }
+}
+
+async function loadDashboard(user) {
+  $('loginCard').classList.add('hidden');
+  $('dashboard').classList.remove('hidden');
+  $('userName').textContent  = user.nickname || user.login || 'Пользователь';
+  $('userLogin').textContent = user.login ? '@' + user.login : '';
+  if (user.avatar) $('userAvatar').src = user.avatar;
+  await refreshApps();
+}
+
+async function refreshApps() {
+  const list = $('appsList');
+  list.innerHTML = '<p class="subtitle">Загрузка…</p>';
+
+  const token = getSessionToken();
+  if (!token) return list.innerHTML = '<div class="msg error">Нет сессии.</div>';
+
+  let apps;
+  try {
+    apps = await rpc('oauth2_list_apps', { p_session_token: token });
+  } catch (e) {
+    list.innerHTML = `<div class="msg error">${escapeHtml(humanError(e))}</div>`;
+    return;
+  }
+
+  if (!apps || apps.length === 0) {
+    list.innerHTML = '<p class="subtitle">Пока нет приложений. Создайте первое выше ☝️</p>';
+    return;
+  }
+
+  list.innerHTML = '';
+  apps.forEach((app, i) => {
+    const icon = app.app_icon || '🔐';
+    const el = document.createElement('div');
+    el.className = 'app-item';
+    el.style.animationDelay = (i * 60) + 'ms';
+    el.innerHTML = `
+      <div class="row between">
+        <div class="app-head">
+          <div class="app-icon">${escapeHtml(icon)}</div>
+          <div>
+            <div class="app-name">${escapeHtml(app.app_name)}</div>
+            <div class="app-desc">${escapeHtml(app.app_description || '')}</div>
+            <div class="app-meta"><b>client_id:</b> ${escapeHtml(app.client_id)}</div>
+            <div class="app-meta"><b>redirect:</b> ${escapeHtml((app.redirect_uris || []).join(', '))}</div>
+            <div class="app-meta"><b>scopes:</b> ${escapeHtml((app.scopes || []).join(', ') || 'profile')}</div>
+            <div class="app-meta"><b>TTL кода:</b> ${app.code_ttl_seconds || 120} сек · <b>PKCE only:</b> ${app.pkce_required ? 'да' : 'нет'}</div>
+          </div>
+        </div>
+        <button class="danger small" data-del="${app.id}">Удалить</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="secondary small" data-snip="${app.id}">HTML-сниппет</button>
+        <button class="ghost small" data-edit="${app.id}">Редактировать</button>
+      </div>
+      <div class="snippet hidden" data-snipbox="${app.id}"></div>
+    `;
+    list.appendChild(el);
+
+    el.querySelector('[data-del]').addEventListener('click', async () => {
+      if (!confirm(`Удалить приложение «${app.app_name}»?`)) return;
+      try {
+        await rpc('oauth2_delete_app', { p_session_token: getSessionToken(), p_app_id: app.id });
+        toast('Приложение удалено', 'success');
+        await refreshApps();
+      } catch (e) { toast(humanError(e), 'error'); }
+    });
+
+    el.querySelector('[data-snip]').addEventListener('click', () => {
+      const box = el.querySelector(`[data-snipbox="${app.id}"]`);
+      if (!box.textContent) box.textContent = buildSnippet(app);
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        navigator.clipboard.writeText(box.textContent);
+        toast('Сниппет скопирован', 'success', 1500);
+      }
+    });
+
+    el.querySelector('[data-edit]').addEventListener('click', () => {
+      openEdit(app);
+    });
+  });
+}
+
+function buildSnippet(app) {
+  const redirect = (app.redirect_uris || [])[0] || 'https://example.com/callback';
+  return `<a href="${OAUTH_PAGE_URL}?client_id=${app.client_id}&redirect_uri=${encodeURIComponent(redirect)}&response_type=code&code_challenge=<CHALLENGE>&state=<STATE>"
+   style="display:inline-block;padding:12px 22px;border-radius:12px;background:linear-gradient(135deg,#6366f1,#06b6d4);color:#fff;font-weight:700;text-decoration:none;">
+   Войти через Xcortex ID
+</a>`;
+}
+
+async function handleCreateApp() {
+  hideMsg($('createMsg'));
+  $('secretReveal').classList.add('hidden');
+
+  const token = getSessionToken();
+  if (!token) return showMsg($('createMsg'), 'Необходимо войти.');
+
+  const name      = $('newAppName').value.trim();
+  const desc      = $('newAppDesc').value.trim();
+  const redirects = parseRedirects($('newAppRedirects').value);
+  const icon      = $('newAppIcon').value.trim() || '🔐';
+  const color     = $('newAppColor').value;
+  const website   = $('newAppWebsite').value.trim();
+  const scopes    = Array.from(document.querySelectorAll('.chip.active[data-scope]'))
+                          .map(c => c.dataset.scope);
+  const ttl       = parseInt($('newAppTTL').value, 10) || 120;
+  const pkceOnly  = $('newAppPkce').value === 'true';
+
+  if (!name) return showMsg($('createMsg'), 'Введите название приложения.');
+  if (redirects.length === 0) return showMsg($('createMsg'), 'Укажите хотя бы один Redirect URI.');
+  for (const u of redirects) {
+    try { new URL(u); } catch { return showMsg($('createMsg'), `Некорректный URL: ${u}`); }
+  }
+  if (scopes.length === 0) scopes.push('profile');
+
+  const clientId     = 'xid_live_' + randomHex(16);
+  const clientSecret = randomHex(32);
+  const secretHash   = await sha256Hex(clientSecret);
+
+  const btn = $('createAppBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Создаём…';
+
+  try {
+    await rpc('oauth2_create_app', {
+      p_session_token: token,
+      p_app_name: name,
+      p_app_description: desc,
+      p_redirect_uris: redirects,
+      p_client_id: clientId,
+      p_client_secret_hash: secretHash,
+      p_app_icon: icon,
+      p_accent_color: color,
+      p_scopes: scopes,
+      p_code_ttl_seconds: ttl,
+      p_pkce_required: pkceOnly,
+      p_website_url: website
+    });
+  } catch (e) {
+    btn.disabled = false; btn.textContent = 'Создать приложение';
+    return showMsg($('createMsg'), humanError(e));
+  }
+
+  btn.disabled = false; btn.textContent = 'Создать приложение';
+
+  $('revealClientId').textContent     = clientId;
+  $('revealClientSecret').textContent = clientSecret;
+  $('secretReveal').classList.remove('hidden');
+  showMsg($('createMsg'), 'Приложение создано!', 'success');
+  toast('Приложение создано', 'success');
+
+  // Сброс формы
+  $('newAppName').value = '';
+  $('newAppDesc').value = '';
+  $('newAppRedirects').value = '';
+  $('newAppWebsite').value = '';
+  $('newAppIcon').value = '🔐';
+  $('newAppColor').value = '#6366f1';
+  $('newAppTTL').value = 120;
+  $('newAppPkce').value = 'false';
+  document.querySelectorAll('.chip[data-scope]').forEach(c => {
+    c.classList.toggle('active', c.dataset.scope === 'profile');
+  });
+  document.querySelectorAll('.color-dot').forEach((d, i) => {
+    d.classList.toggle('active', i === 0);
+  });
+
+  await refreshApps();
+  $('secretReveal').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ============================================================================
+// Редактирование приложения (модалка)
+// ============================================================================
+function openEdit(app) {
+  const modal = document.createElement('div');
+  modal.style.cssText = `
+    position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;
+    background:rgba(15,23,42,0.35);backdrop-filter:blur(8px);
+    animation: rise .3s cubic-bezier(.2,.9,.25,1);
+  `;
+  const box = document.createElement('div');
+  box.className = 'glass card';
+  box.style.cssText = 'max-width:600px;width:100%;max-height:85vh;overflow:auto';
+  box.innerHTML = `
+    <h2 class="title small">Редактировать приложение</h2>
+    <label>Название</label>
+    <input id="editName" type="text" value="${escapeHtml(app.app_name)}" />
+    <label>Описание</label>
+    <textarea id="editDesc">${escapeHtml(app.app_description || '')}</textarea>
+    <label>Redirect URI (по одному на строку)</label>
+    <textarea id="editRedirects">${escapeHtml((app.redirect_uris || []).join('\n'))}</textarea>
+    <label>URL сайта</label>
+    <input id="editWebsite" type="url" value="${escapeHtml(app.website_url || '')}" />
+    <div class="grid-2">
+      <div>
+        <label>Иконка (emoji)</label>
+        <input id="editIcon" type="text" maxlength="2" value="${escapeHtml(app.app_icon || '🔐')}" />
+      </div>
+      <div>
+        <label>TTL кода (сек)</label>
+        <input id="editTTL" type="number" min="30" max="600" value="${app.code_ttl_seconds || 120}" />
+      </div>
+    </div>
+    <label>Только PKCE</label>
+    <select id="editPkce">
+      <option value="false" ${!app.pkce_required ? 'selected' : ''}>Нет</option>
+      <option value="true" ${app.pkce_required ? 'selected' : ''}>Да</option>
+    </select>
+    <div class="row" style="margin-top:20px;justify-content:flex-end">
+      <button class="secondary" id="editCancel">Отмена</button>
+      <button id="editSave">Сохранить</button>
+    </div>
+  `;
+  modal.appendChild(box);
+  document.body.appendChild(modal);
+
+  box.querySelector('#editCancel').onclick = () => modal.remove();
+  modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+
+  box.querySelector('#editSave').onclick = async () => {
+    const name = box.querySelector('#editName').value.trim();
+    const desc = box.querySelector('#editDesc').value.trim();
+    const redirects = parseRedirects(box.querySelector('#editRedirects').value);
+    const website = box.querySelector('#editWebsite').value.trim();
+    const icon = box.querySelector('#editIcon').value.trim() || '🔐';
+    const ttl = parseInt(box.querySelector('#editTTL').value, 10) || 120;
+    const pkce = box.querySelector('#editPkce').value === 'true';
+
+    if (!name) return toast('Введите название', 'error');
+    if (redirects.length === 0) return toast('Нужен хотя бы один redirect URI', 'error');
+
+    try {
+      await rpc('oauth2_update_app', {
+        p_session_token: getSessionToken(),
+        p_app_id: app.id,
+        p_app_name: name,
+        p_app_description: desc,
+        p_redirect_uris: redirects,
+        p_app_icon: icon,
+        p_accent_color: app.accent_color || '#6366f1',
+        p_scopes: app.scopes || ['profile'],
+        p_code_ttl_seconds: ttl,
+        p_pkce_required: pkce,
+        p_website_url: website
+      });
+      modal.remove();
+      toast('Сохранено', 'success');
+      await refreshApps();
+    } catch (e) {
+      toast(humanError(e), 'error');
+    }
+  };
+}
+</script>
+</body>
+</html>
